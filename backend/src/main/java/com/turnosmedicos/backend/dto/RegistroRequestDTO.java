@@ -21,6 +21,8 @@ public record RegistroRequestDTO(
         @Size(max = 100)
         String nombreApellido,
 
+        // Obligatorio: se usa para recuperar la contraseña y para avisar cancelaciones de turnos
+        @NotBlank
         @Email
         @Size(max = 100)
         String email,

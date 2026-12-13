@@ -177,6 +177,7 @@ Tablas: `usuario`, `paciente`, `medico`, `medico_especialidad`, `disponibilidad`
 13. Si un usuario se da de baja, su Paciente se conserva como historial. Si vuelve a registrarse con el mismo DNI, se reactiva.
 14. Un paciente puede tener cero, una o varias coberturas.
 15. Unicidad según la sección 5.
+16. Al registrarse, el **email es obligatorio**: se usa para recuperar la contraseña y para avisar las cancelaciones de turnos.
 
 ## 9. Endpoint calculado: horarios disponibles
 

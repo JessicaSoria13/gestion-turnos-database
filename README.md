@@ -145,6 +145,11 @@ creó todas las tablas en `turnos_medicos`. Dejá esa terminal abierta.
 > [db/migracion-2026-09.sql](db/migracion-2026-09.sql) **no hace falta** en una base nueva: es solo
 > para bases que ya existían antes de septiembre.
 
+> Para presentar el sistema hay un segundo script, [db/datos-demo.sql](db/datos-demo.sql): simula un
+> mes de consultorio (60 pacientes, unos 145 turnos con su historia clínica). Las fechas se calculan
+> desde el día en que se corre. Para probar con Postman usen datos-prueba.sql, porque la colección
+> depende de sus IDs.
+
 ### 7. Probar
 
 | Usuario | DNI | Contraseña | Rol |

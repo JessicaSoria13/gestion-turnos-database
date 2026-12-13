@@ -17,6 +17,10 @@ Autorregistro de paciente. Crea en la misma operación el usuario (rol `PACIENTE
 asociado. Si el DNI corresponde a un usuario dado de baja previamente, se reactiva y re-vincula el
 registro existente.
 
+Obligatorios: `dni`, `contrasena` (mínimo 6 caracteres), `nombreApellido`, `email` y
+`fechaNacimiento`. El email es obligatorio porque se usa para recuperar la contraseña y para
+avisar las cancelaciones de turnos. `celular` es opcional.
+
 **Request Body**
 ```json
 {
@@ -41,7 +45,7 @@ registro existente.
 **Errores**
 | Código | Mensaje |
 |---|---|
-| 400 | Datos inválidos. |
+| 400 | Datos inválidos (por ejemplo, falta el email o no tiene formato válido). |
 | 409 | Ya existe un usuario activo con ese DNI. |
 
 ### `POST /api/v1/auth/login`

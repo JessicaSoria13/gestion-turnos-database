@@ -35,6 +35,7 @@ public class TurnoService {
     private final CoberturaRepository coberturaRepository;
     private final BloqueoRepository bloqueoRepository;
     private final UsuarioActual usuarioActual;
+    private final EmailService emailService;
 
     public TurnoService(
             TurnoRepository turnoRepository,
@@ -43,14 +44,16 @@ public class TurnoService {
             DisponibilidadRepository disponibilidadRepository,
             CoberturaRepository coberturaRepository,
             BloqueoRepository bloqueoRepository,
-            UsuarioActual usuarioActual) {
-            this.turnoRepository = turnoRepository;
-            this.pacienteRepository = pacienteRepository;
-            this.medicoRepository = medicoRepository;
-            this.disponibilidadRepository = disponibilidadRepository;
-            this.coberturaRepository = coberturaRepository;
-            this.bloqueoRepository = bloqueoRepository;
-            this.usuarioActual = usuarioActual;
+            UsuarioActual usuarioActual,
+            EmailService emailService) {
+        this.turnoRepository = turnoRepository;
+        this.pacienteRepository = pacienteRepository;
+        this.medicoRepository = medicoRepository;
+        this.disponibilidadRepository = disponibilidadRepository;
+        this.coberturaRepository = coberturaRepository;
+        this.bloqueoRepository = bloqueoRepository;
+        this.usuarioActual = usuarioActual;
+        this.emailService = emailService;
     }
 
     public List<TurnoResponseDTO> listar() {
@@ -66,7 +69,7 @@ public class TurnoService {
         return toResponseDTO(turno);
     }
 
-  // Historial de turnos de un paciente, del más nuevo al más viejo (GDT-99).
+    // Historial de turnos de un paciente, del más nuevo al más viejo (GDT-99).
     // El ADMINISTRADOR ve el de cualquier paciente; un PACIENTE, solo el suyo.
     public List<TurnoResponseDTO> listarPorPaciente(Integer idPaciente) {
         Paciente paciente = pacienteRepository.findById(idPaciente)
@@ -77,7 +80,7 @@ public class TurnoService {
                 .map(this::toResponseDTO)
                 .toList();
     }
-    
+
     // El token solo trae el dni, no el id de paciente: lo resuelve a partir
     // del dni del usuario autenticado (igual que PacienteService.obtenerPropio).
     public List<TurnoResponseDTO> misTurnos() {
@@ -89,6 +92,7 @@ public class TurnoService {
                 .map(this::toResponseDTO)
                 .toList();
     }
+
     public TurnoResponseDTO cancelar(Integer id, TurnoCancelacionRequestDTO request) {
         Turno turno = turnoRepository.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("No existe turno con el id: " + id));
@@ -108,14 +112,12 @@ public class TurnoService {
         turno.setEstado(EstadoTurno.CANCELADO);
         turno.setMotivoCancelacion(request.motivoCancelacion());
 
-        return toResponseDTO(turnoRepository.save(turno));
+        // GDT-120: avisa al paciente por email. Si el envío falla, la
+        // cancelación igual queda guardada (EmailService solo lo registra en el log).
+        Turno cancelado = turnoRepository.save(turno);
+        emailService.enviarCorreoCancelacion(cancelado);
+        return toResponseDTO(cancelado);
     }
-
-
-
-
-
-
 
     public TurnoResponseDTO crear(TurnoRequestDTO request) {
         Paciente paciente = pacienteRepository.findById(request.idPaciente())
@@ -192,7 +194,7 @@ public class TurnoService {
         return toResponseDTO(turnoRepository.save(turno));
     }
 
-        private TurnoResponseDTO toResponseDTO(Turno turno) {
+    private TurnoResponseDTO toResponseDTO(Turno turno) {
         return new TurnoResponseDTO(
                 turno.getId(),
                 turno.getPaciente().getId(),
@@ -205,6 +207,5 @@ public class TurnoService {
                 turno.getMotivoConsulta(),
                 turno.getMotivoCancelacion()
         );
-
     }
 }

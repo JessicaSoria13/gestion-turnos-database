@@ -171,7 +171,7 @@ Tablas: `usuario`, `paciente`, `medico`, `medico_especialidad`, `disponibilidad`
 7. Si `cobertura` es `null`, la atención es **particular**.
 8. Una **ConsultaMedica** solo se genera desde un turno **CONFIRMADO** (1–1) y **no antes de la fecha del turno** (el mismo día sí). Al registrarla, el turno pasa a **ATENDIDO**.
 9. **Cadena clínica estricta:** no hay consulta sin turno, ni diagnóstico sin consulta, ni tratamiento sin diagnóstico.
-10. **Bloqueo:** al crearlo cancela los turnos CONFIRMADO del rango con el motivo del bloqueo. Su baja vuelve a ofrecer los horarios, **sin restaurar** los turnos cancelados.
+10. **Bloqueo:** al crearlo cancela los turnos CONFIRMADO del rango con el motivo del bloqueo. Su baja vuelve a ofrecer los horarios, **sin restaurar** los turnos cancelados.  A cada paciente afectado se le **avisa por email**, igual que en una cancelación individual.
 11. Los usuarios deben autenticarse y cada endpoint se restringe por rol.
 12. El usuario puede modificar sus datos **excepto DNI y fechaNacimiento**.
 13. Si un usuario se da de baja, su Paciente se conserva como historial. Si vuelve a registrarse con el mismo DNI, se reactiva.

@@ -21,12 +21,14 @@ public class BloqueoService {
     private final BloqueoRepository bloqueoRepository;
     private final MedicoRepository medicoRepository;
     private final TurnoRepository turnoRepository;
+    private final EmailService emailService;
 
     public BloqueoService(BloqueoRepository bloqueoRepository, MedicoRepository medicoRepository,
-                          TurnoRepository turnoRepository) {
+                          TurnoRepository turnoRepository, EmailService emailService) {
         this.bloqueoRepository = bloqueoRepository;
         this.medicoRepository = medicoRepository;
         this.turnoRepository = turnoRepository;
+        this.emailService = emailService;
     }
 
     public List<BloqueoResponseDTO> listarActivos() {
@@ -100,6 +102,13 @@ public class BloqueoService {
         }
 
         turnoRepository.saveAll(turnos);
+
+        // GDT-121: avisa por email a cada paciente que se quedó sin turno por el bloqueo.
+        // Se manda después de guardar: si un envío falla, la cancelación igual queda
+        // (EmailService solo lo registra en el log y sigue con el próximo).
+        for (Turno turno : turnos) {
+            emailService.enviarCorreoCancelacion(turno);
+        }
     }
 
     private void validarRangoFechas(BloqueoRequestDTO request) {

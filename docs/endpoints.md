@@ -974,6 +974,11 @@ ausencia) y tiene prioridad sobre la disponibilidad. Al crearlo, cancela los tur
 del médico dentro del rango con el motivo del bloqueo. Su baja vuelve a ofrecer esos horarios, pero
 **no restaura** los turnos cancelados.
 
+**Email a los pacientes:** a cada paciente con un turno cancelado por el bloqueo se le envía el
+mismo email que en `PUT /api/v1/turnos/{id}/cancelar` (asunto "Turno cancelado - NEXA Salud", con el
+motivo del bloqueo). Si un envío falla, el bloqueo y las cancelaciones igual quedan guardados y la
+respuesta sigue siendo `201 Created`: el error solo queda en el log del backend.
+
 ### `GET /api/v1/bloqueos`
 
 **Descripción**

@@ -212,6 +212,12 @@ del más nuevo al más viejo.
 Cancela un turno `CONFIRMADO`. Quién cancela lo decide el rol del token: para el PACIENTE el
 motivo es opcional; para el ADMINISTRADOR (cancela del lado del médico) es obligatorio.
 
+**Email al paciente**
+Al cancelar se envía un email al paciente con el asunto "Turno cancelado - NEXA Salud", la
+fecha, la hora, el médico y el motivo (si hay). Si el paciente no tiene email, no se envía. Si el
+envío falla, el turno igual queda cancelado y la respuesta sigue siendo `200 OK`: el error solo
+queda en el log del backend.
+
 **Request Body**
 ```json
 {

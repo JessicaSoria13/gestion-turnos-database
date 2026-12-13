@@ -167,7 +167,7 @@ Tablas: `usuario`, `paciente`, `medico`, `medico_especialidad`, `disponibilidad`
 3. Un turno solo se crea si **paciente y médico existen y están activos**.
 4. **No** se asigna un turno fuera de la disponibilidad del médico para ese día, dentro de un bloqueo activo, ni en un horario ocupado.
 5. El turno se crea en **CONFIRMADO**. Al cancelarlo pasa a **CANCELADO** y el horario vuelve a quedar libre.
-6. Si la cancelación la hace el médico, el **motivo es obligatorio**.
+6. Si la cancelación la hace el médico, el **motivo es obligatorio**. Al cancelar se le **avisa al paciente por email** (fecha, hora, médico y motivo) si tiene email cargado; si el envío falla, la cancelación igual queda guardada.
 7. Si `cobertura` es `null`, la atención es **particular**.
 8. Una **ConsultaMedica** solo se genera desde un turno **CONFIRMADO** (1–1) y **no antes de la fecha del turno** (el mismo día sí). Al registrarla, el turno pasa a **ATENDIDO**.
 9. **Cadena clínica estricta:** no hay consulta sin turno, ni diagnóstico sin consulta, ni tratamiento sin diagnóstico.

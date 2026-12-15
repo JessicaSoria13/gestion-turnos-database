@@ -195,6 +195,7 @@ horario. `idCobertura` es opcional (sin cobertura = particular).
 | 409 | El médico no atiende en esa fecha (bloqueo). |
 | 409 | La cobertura indicada no pertenece al paciente o está dada de baja. |
 | 409 | El médico ya tiene turno asignado en ese horario. |
+| 409 | El médico no atiende en ese horario (el consultorio canceló un turno ahí sin liberarlo). |
 
 ### `GET /api/v1/turnos/mis-turnos`
 
@@ -216,6 +217,13 @@ del más nuevo al más viejo.
 Cancela un turno `CONFIRMADO`. Quién cancela lo decide el rol del token: para el PACIENTE el
 motivo es opcional; para el ADMINISTRADOR (cancela del lado del médico) es obligatorio.
 
+**Qué pasa con el horario**
+- Si cancela el PACIENTE, el horario se libera y se vuelve a ofrecer a otros pacientes.
+- Si cancela el ADMINISTRADOR, el horario **queda tomado**: el médico no puede atender a esa hora,
+  así que no se ofrece en `horarios-disponibles` y un `POST /turnos` en ese horario da `409`.
+  Para volver a ofrecerlo (por ejemplo, si el paciente avisó por teléfono que no viene), el
+  ADMINISTRADOR manda `"liberarHorario": true`. Para el PACIENTE ese campo se ignora.
+
 **Email al paciente**
 Al cancelar se envía un email al paciente con el asunto "Turno cancelado - NEXA Salud", la
 fecha, la hora, el médico y el motivo (si hay). Si el paciente no tiene email, no se envía. Si el
@@ -225,9 +233,12 @@ queda en el log del backend.
 **Request Body**
 ```json
 {
-  "motivoCancelacion": "No puedo asistir"
+  "motivoCancelacion": "La médica tiene una urgencia",
+  "liberarHorario": false
 }
 ```
+
+`liberarHorario` es opcional (por defecto `false`).
 
 **Response `200 OK`**: el turno con `"estado": "CANCELADO"` y el motivo cargado.
 

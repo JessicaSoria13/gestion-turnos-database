@@ -112,6 +112,11 @@ public class TurnoService {
         turno.setEstado(EstadoTurno.CANCELADO);
         turno.setMotivoCancelacion(request.motivoCancelacion());
 
+        // GDT-127: si cancela el paciente, el horario se libera para otro paciente.
+        // Si cancela el consultorio, el horario queda tomado (el médico no puede atender),
+        // salvo que pida liberarlo con liberarHorario = true.
+        turno.setBloqueaHorario(canceladoPorMedico && !Boolean.TRUE.equals(request.liberarHorario()));
+
         // GDT-120: avisa al paciente por email. Si el envío falla, la
         // cancelación igual queda guardada (EmailService solo lo registra en el log).
         Turno cancelado = turnoRepository.save(turno);
@@ -179,6 +184,10 @@ public class TurnoService {
         if (turnoRepository.existsByMedicoIdAndFechaAndHoraAndEstadoNot(
                 request.idMedico(), request.fecha(), request.hora(), EstadoTurno.CANCELADO)) {
             throw new ConflictoException("El médico ya tiene turno asignado en ese horario");
+        }
+        if (turnoRepository.existsByMedicoIdAndFechaAndHoraAndBloqueaHorarioTrue(
+                request.idMedico(), request.fecha(), request.hora())) {
+            throw new ConflictoException("El médico no atiende en ese horario");
         }
 
         Turno turno = Turno.builder()

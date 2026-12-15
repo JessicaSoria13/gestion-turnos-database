@@ -163,7 +163,9 @@ CREATE TABLE cobertura (
 -- motivo_cancelacion se completa al cancelar (obligatorio si
 -- cancela el médico, directa o vía bloqueo).
 -- Un horario del médico no puede tener dos turnos activos, pero
--- un turno CANCELADO libera el horario para volver a reservarlo:
+-- un turno CANCELADO libera el horario para volver a reservarlo
+-- (salvo bloquea_horario = true: lo canceló el médico y el horario
+-- sigue tomado):
 -- por eso la unicidad es un índice único parcial (abajo), no un
 -- UNIQUE común. Ver db/migracion-2026-09.sql.
 -- ------------------------------------------------------------
@@ -177,7 +179,8 @@ CREATE TABLE turno (
     hora               TIME         NOT NULL,
     estado             estado_turno NOT NULL DEFAULT 'CONFIRMADO',
     motivo_consulta    VARCHAR(255),
-    motivo_cancelacion VARCHAR(255)
+    motivo_cancelacion VARCHAR(255),
+    bloquea_horario    BOOLEAN
 );
 
 CREATE UNIQUE INDEX uq_turno_medico_horario_activo

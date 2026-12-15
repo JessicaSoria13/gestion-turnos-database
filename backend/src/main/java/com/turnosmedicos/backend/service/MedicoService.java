@@ -24,6 +24,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -144,7 +145,12 @@ public class MedicoService {
                 .findByMedicoIdAndFechaAndEstadoNot(id, fecha, EstadoTurno.CANCELADO)
                 .stream()
                 .map(Turno::getHora)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toCollection(HashSet::new));
+
+        // GDT-127: los horarios que el consultorio canceló sin liberar tampoco se ofrecen
+        turnoRepository.findByMedicoIdAndFechaAndBloqueaHorarioTrue(id, fecha).stream()
+                .map(Turno::getHora)
+                .forEach(ocupados::add);
 
         List<String> horarios = new ArrayList<>();
 

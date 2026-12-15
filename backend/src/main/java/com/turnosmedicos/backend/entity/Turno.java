@@ -25,7 +25,7 @@ import java.time.LocalTime;
 //
 // La unicidad (id_medico, fecha, hora) NO se declara aca como @UniqueConstraint
 // de Hibernate porque tiene que excluir los turnos CANCELADO (un horario
-// cancelado se vuelve a ofrecer). Se aplica como indice
+// cancelado se vuelve a ofrecer, salvo que bloquee el horario: ver bloqueaHorario). Se aplica como indice
 // unico parcial a mano en db/migracion-2026-09.sql, porque ddl-auto=update no
 // puede generar un indice condicional (WHERE) desde las anotaciones.
 @Entity
@@ -75,5 +75,11 @@ public class Turno {
 
     @Column(name = "motivo_cancelacion", length = 255)
     private String motivoCancelacion;
+
+    // GDT-127: true cuando cancela el consultorio y el horario NO se vuelve a ofrecer
+    // (el médico no puede atender a esa hora). null o false: el horario queda libre,
+    // como cuando cancela el paciente. Hibernate agrega la columna solo (ddl-auto=update).
+    @Column(name = "bloquea_horario")
+    private Boolean bloqueaHorario;
 
 }
